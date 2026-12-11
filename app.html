@@ -1,0 +1,374 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ultimate Cougar Fan Challenge</title>
+
+    <style>
+        body {
+            background-color: #EAF0F8;
+            font-family: Arial, sans-serif;
+            color: #002E5D;
+            margin: 0;
+        }
+
+        header {
+            background-color: #002E5D;
+            color: white;
+            text-align: center;
+            padding: 35px 20px;
+            border-bottom: 8px solid #0057B8;
+        }
+
+        header h1 {
+            margin: 10px 0;
+        }
+
+        header a {
+            color: white;
+            margin: 10px;
+        }
+
+        .game {
+            max-width: 650px;
+            margin: 40px auto;
+            padding: 30px;
+            background-color: white;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0, 46, 93, 0.15);
+        }
+
+        .game-info {
+            display: flex;
+            justify-content: space-between;
+            font-weight: bold;
+        }
+
+        .progress {
+            background-color: #DCE5F0;
+            height: 12px;
+            border-radius: 10px;
+            margin: 20px 0;
+            overflow: hidden;
+        }
+
+        #progress-bar {
+            background-color: #0057B8;
+            height: 100%;
+            width: 0%;
+            transition: width 0.3s;
+        }
+
+        .answer {
+            display: block;
+            width: 100%;
+            background-color: #EAF0F8;
+            color: #002E5D;
+            border: 2px solid #D4E0EE;
+            padding: 15px;
+            margin: 12px 0;
+            border-radius: 6px;
+            text-align: left;
+            font-size: 16px;
+            cursor: pointer;
+        }
+
+        .answer:hover:not(:disabled) {
+            background-color: #D6E7FF;
+        }
+
+        .answer.correct {
+            background-color: #C7EBD4;
+            border-color: #25834A;
+        }
+
+        .answer.incorrect {
+            background-color: #F8D0D0;
+            border-color: #C43B3B;
+        }
+
+        .answer:disabled {
+            cursor: default;
+        }
+
+        #feedback {
+            font-weight: bold;
+            line-height: 1.5;
+        }
+
+        .main-button {
+            background-color: #0057B8;
+            color: white;
+            border: none;
+            padding: 14px 25px;
+            border-radius: 6px;
+            font-size: 16px;
+            cursor: pointer;
+        }
+
+        .main-button:hover {
+            background-color: #002E5D;
+        }
+
+        #results {
+            text-align: center;
+        }
+
+        #final-score {
+            font-size: 55px;
+            margin: 15px;
+        }
+
+        footer {
+            text-align: center;
+            padding: 20px;
+        }
+
+        @media (max-width: 750px) {
+            .game {
+                margin: 20px;
+                padding: 20px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <header>
+        <p>MEGAN'S GAME DAY GUIDE</p>
+        <h1>The Ultimate Cougar Fan Challenge</h1>
+        <p>How well do you really know BYU football?</p>
+
+        <a href="scratch.html">Back to Fan Guide</a>
+        <a href="index.html">My Resume</a>
+    </header>
+
+    <div class="game">
+
+        <div id="quiz">
+
+            <div class="game-info">
+                <span id="question-number"></span>
+                <span id="score">Score: 0</span>
+            </div>
+
+            <div class="progress">
+                <div id="progress-bar"></div>
+            </div>
+
+            <h2 id="question"></h2>
+
+            <div id="answers"></div>
+
+            <p id="feedback"></p>
+
+            <button class="main-button" id="next-button"
+                onclick="nextQuestion()" hidden>
+                Next Question
+            </button>
+
+        </div>
+
+        <div id="results" hidden>
+            <h2>Challenge Complete!</h2>
+            <h1 id="final-score"></h1>
+            <h2 id="fan-rank"></h2>
+            <p id="result-message"></p>
+
+            <button class="main-button" onclick="restartGame()">
+                Play Again
+            </button>
+        </div>
+
+    </div>
+
+    <footer>
+        Created by Megan Burton | Go Cougs!
+    </footer>
+
+    <script>
+        const questions = [
+            {
+                question: "What year did BYU win its football national championship?",
+                answers: ["1980", "1984", "1990", "1996"],
+                correct: 1,
+                fact: "BYU finished the 1984 season undefeated."
+            },
+            {
+                question: "Who won the Heisman Trophy in 1990?",
+                answers: ["Steve Young", "Jim McMahon", "Ty Detmer", "Taysom Hill"],
+                correct: 2,
+                fact: "Ty Detmer won the Heisman Trophy in 1990."
+            },
+            {
+                question: "What is BYU's home football stadium called?",
+                answers: ["Rice-Eccles Stadium", "Cougar Arena", "LaVell Edwards Stadium", "Marriott Center"],
+                correct: 2,
+                fact: "The stadium was renamed in honor of LaVell Edwards in 2000."
+            },
+            {
+                question: "What year did BYU join the Big 12 Conference?",
+                answers: ["2011", "2018", "2020", "2023"],
+                correct: 3,
+                fact: "BYU officially joined the Big 12 in 2023."
+            },
+            {
+                question: "What is BYU's mascot called?",
+                answers: ["Cosmo", "Cody", "Cougar Carl", "Blue"],
+                correct: 0,
+                fact: "Cosmo the Cougar is BYU's famous mascot."
+            },
+            {
+                question: "What is the rivalry between BYU and Utah commonly called?",
+                answers: ["The Mountain Bowl", "The Holy War", "The Cougar Classic", "The Utah Showdown"],
+                correct: 1,
+                fact: "The BYU-Utah rivalry is commonly known as the Holy War."
+            },
+            {
+                question: "What famous treat is sold at BYU football games?",
+                answers: ["Cougar Cookies", "Blue Brownies", "Cougar Tails", "Cosmo Cupcakes"],
+                correct: 2,
+                fact: "Cougar Tails are famous oversized maple doughnuts."
+            },
+            {
+                question: "Which former BYU quarterback won Super Bowl XXIX as the starting quarterback?",
+                answers: ["Ty Detmer", "Zach Wilson", "Taysom Hill", "Steve Young"],
+                correct: 3,
+                fact: "Steve Young led the San Francisco 49ers to victory in Super Bowl XXIX."
+            },
+            {
+                question: "What year did Kalani Sitake begin his first season as BYU's head coach?",
+                answers: ["2012", "2016", "2019", "2021"],
+                correct: 1,
+                fact: "Kalani Sitake began coaching BYU in the 2016 season."
+            },
+            {
+                question: "Which team did BYU defeat in the 1984 Holiday Bowl?",
+                answers: ["Michigan", "Alabama", "Notre Dame", "Ohio State"],
+                correct: 0,
+                fact: "BYU defeated Michigan 24-17 to finish its national championship season."
+            }
+        ];
+
+        let currentQuestion = 0;
+        let score = 0;
+
+        function showQuestion() {
+            const item = questions[currentQuestion];
+
+            document.getElementById("question-number").textContent =
+                "Question " + (currentQuestion + 1) + " of " + questions.length;
+
+            document.getElementById("score").textContent =
+                "Score: " + score;
+
+            document.getElementById("progress-bar").style.width =
+                ((currentQuestion + 1) / questions.length * 100) + "%";
+
+            document.getElementById("question").textContent = item.question;
+
+            document.getElementById("feedback").textContent = "";
+
+            document.getElementById("next-button").hidden = true;
+
+            const answers = document.getElementById("answers");
+            answers.innerHTML = "";
+
+            item.answers.forEach(function(answer, index) {
+                const button = document.createElement("button");
+
+                button.textContent = answer;
+                button.className = "answer";
+
+                button.onclick = function() {
+                    checkAnswer(index);
+                };
+
+                answers.appendChild(button);
+            });
+        }
+
+        function checkAnswer(selected) {
+            const item = questions[currentQuestion];
+            const buttons = document.querySelectorAll(".answer");
+
+            buttons.forEach(function(button) {
+                button.disabled = true;
+            });
+
+            buttons[item.correct].classList.add("correct");
+
+            if (selected === item.correct) {
+                score++;
+
+                document.getElementById("feedback").textContent =
+                    "Correct! " + item.fact;
+            } else {
+                buttons[selected].classList.add("incorrect");
+
+                document.getElementById("feedback").textContent =
+                    "Not quite! " + item.fact;
+            }
+
+            document.getElementById("score").textContent =
+                "Score: " + score;
+
+            document.getElementById("next-button").hidden = false;
+        }
+
+        function nextQuestion() {
+            currentQuestion++;
+
+            if (currentQuestion < questions.length) {
+                showQuestion();
+            } else {
+                showResults();
+            }
+        }
+
+        function showResults() {
+            document.getElementById("quiz").hidden = true;
+            document.getElementById("results").hidden = false;
+
+            document.getElementById("final-score").textContent =
+                score + " / " + questions.length;
+
+            let rank;
+            let message;
+
+            if (score === 10) {
+                rank = "Ultimate Cougar Fan!";
+                message = "You bleed blue! You are a true BYU football expert.";
+            } else if (score >= 8) {
+                rank = "True Blue Fan!";
+                message = "You definitely know your Cougar football.";
+            } else if (score >= 5) {
+                rank = "Game Day Regular!";
+                message = "Pretty impressive! Keep cheering on the Cougars.";
+            } else {
+                rank = "Cougar Fan in Training!";
+                message = "Time to watch some more BYU football!";
+            }
+
+            document.getElementById("fan-rank").textContent = rank;
+            document.getElementById("result-message").textContent = message;
+        }
+
+        function restartGame() {
+            currentQuestion = 0;
+            score = 0;
+
+            document.getElementById("quiz").hidden = false;
+            document.getElementById("results").hidden = true;
+
+            showQuestion();
+        }
+
+        showQuestion();
+    </script>
+
+</body>
+</html>
